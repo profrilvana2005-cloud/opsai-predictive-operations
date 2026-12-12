@@ -1,0 +1,28 @@
+{
+  "raw_rows": 16862,
+  "missing_values_before": {
+    "carrier": 343,
+    "staff_on_shift": 339,
+    "resource_utilization": 333,
+    "queue_length": 325,
+    "supplier_lead_time_hrs": 346
+  },
+  "duplicates_removed": 150,
+  "invalid_timestamps_dropped": 0,
+  "categorical_values_standardised": 502,
+  "invalid_values": {
+    "negative_order_quantity_fixed": 18,
+    "resource_utilization_out_of_range_set_to_null": 15
+  },
+  "missing_values_after": 0,
+  "extreme_value_flags": {
+    "processing_time_hrs": 21,
+    "order_value": 1
+  },
+  "clean_rows": 16712,
+  "date_range": [
+    "2025-01-01",
+    "2026-06-30"
+  ],
+  "kpi_sla_breach_rate": 0.1383
+}

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpsAI - Predictive Operations Intelligence</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/plotly.min.js"></script>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="brand"><div class="logo">◆</div><div><b>OpsAI</b><span>Predictive Operations</span></div></div>
+  <nav id="nav">
+    <a data-page="overview" class="active"><i>01</i>Overview</a>
+    <a data-page="eda"><i>02</i>Data &amp; EDA</a>
+    <a data-page="models"><i>03</i>Model Comparison</a>
+    <a data-page="explain"><i>04</i>Explainability (SHAP)</a>
+    <a data-page="anomaly"><i>05</i>Anomaly Detection</a>
+    <a data-page="forecast"><i>06</i>Forecasting</a>
+    <a data-page="rca" class="hl"><i>07</i>Root Cause · Advanced</a>
+    <a data-page="predict"><i>08</i>Predict &amp; Recommend</a>
+    <a data-page="api"><i>09</i>Prediction API</a>
+  </nav>
+  <div class="side-foot">KPI: <b>SLA breach risk</b><br>predicted at order time</div>
+</aside>
+
+<main>
+<!-- ============================== OVERVIEW -->
+<section id="overview" class="page active">
+  <header><h1>Operations Overview</h1><p>Predictive analytics on <span id="ov-n"></span> customer orders · <span id="ov-range"></span></p></header>
+  <div id="ov-alert" class="alert"></div>
+  <div class="kpis" id="ov-kpis" style="grid-template-columns:repeat(4,1fr)"></div>
+  <div class="card"><h3>SLA breach rate vs resource utilization (14-day average)</h3><div id="ov-trend" class="chart"></div></div>
+  <div class="grid2">
+    <div class="card"><h3>Daily orders</h3><div id="ov-orders" class="chart sm"></div></div>
+    <div class="card"><h3>Revenue vs expense (daily)</h3><div id="ov-fin" class="chart sm"></div></div>
+  </div>
+  <div class="card"><h3>System architecture</h3>
+    <div class="flow">
+      <div>Raw data<small>16.8k orders</small></div><b>→</b>
+      <div>Cleaning &amp; validation<small>dedupe · impute · ranges</small></div><b>→</b>
+      <div>Feature engineering<small>no-leakage features</small></div><b>→</b>
+      <div>3 ML models<small>LR · RF · GBM</small></div><b>→</b>
+      <div>SHAP<small>global + local</small></div><b>→</b>
+      <div>Recommendation engine<small>what-if simulation</small></div>
+    </div>
+    <div class="flow second">
+      <div>Anomaly detection<small>Isolation Forest + KPI monitor</small></div>
+      <div>Forecasting<small>Holt-Winters vs baselines</small></div>
+      <div>Root-cause engine<small>DiD · regression · counterfactuals</small></div>
+      <div>FastAPI<small>/api/predict · /docs</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== EDA -->
+<section id="eda" class="page">
+  <header><h1>Data Processing &amp; Exploratory Analysis</h1><p>Pipeline: validate → clean → impute → flag outliers → engineer features</p></header>
+  <div class="card"><h3>Data quality pipeline results</h3><div id="dq-table"></div></div>
+  <div class="grid2">
+    <div class="card"><h3>SLA breach rate by <select id="seg-sel"></select></h3><div id="eda-seg" class="chart sm"></div></div>
+    <div class="card"><h3>Distribution of <select id="hist-sel"></select></h3><div id="eda-hist" class="chart sm"></div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Correlation matrix</h3><div id="eda-corr" class="chart"></div></div>
+    <div class="card"><h3>SLA breach rate by weekday × hour</h3><div id="eda-heat" class="chart"></div></div>
+  </div>
+  <div class="card"><h3>Summary statistics</h3><div id="eda-summary" class="scroll"></div></div>
+</section>
+
+<!-- ============================== MODELS -->
+<section id="models" class="page">
+  <header><h1>Model Training &amp; Comparison</h1><p id="mdl-kpi"></p></header>
+  <div class="card"><h3>Test-set performance (threshold tuned on cross-validation)</h3><div id="mdl-table"></div>
+    <p class="note" id="mdl-note"></p></div>
+  <div class="grid2">
+    <div class="card"><h3>ROC curves</h3><div id="mdl-roc" class="chart sm"></div></div>
+    <div class="card"><h3>Precision-recall curves</h3><div id="mdl-pr" class="chart sm"></div></div>
+  </div>
+  <div class="grid3">
+    <div class="card"><h3>Metric comparison</h3><div id="mdl-bars" class="chart sm"></div></div>
+    <div class="card"><h3>Confusion matrix · <span id="cm-name"></span></h3><div id="mdl-cm" class="chart sm"></div></div>
+    <div class="card"><h3>Temporal back-test</h3><div id="mdl-temporal"></div></div>
+  </div>
+  <div class="card"><h3>Native feature importance · <select id="imp-sel"></select></h3><div id="mdl-imp" class="chart"></div></div>
+</section>
+
+<!-- ============================== EXPLAIN -->
+<section id="explain" class="page">
+  <header><h1>Model Explainability (SHAP)</h1><p>Why the model predicts what it predicts — globally and for single orders</p></header>
+  <div class="grid2">
+    <div class="card"><h3>Global importance (mean |SHAP|)</h3><div id="ex-global" class="chart"></div></div>
+    <div class="card"><h3>SHAP summary (beeswarm) · colour = feature value</h3><div id="ex-bee" class="chart"></div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Dependence: <select id="dep-sel"></select></h3><div id="ex-dep" class="chart sm"></div>
+      <p class="note">Red = item on back-order. Lead time only raises risk when the item must come from the supplier.</p></div>
+    <div class="card"><h3>Category effect: <select id="cat-sel"></select></h3><div id="ex-cat" class="chart sm"></div></div>
+  </div>
+  <div class="card"><h3>Cross-check: permutation importance (drop in ROC-AUC)</h3><div id="ex-perm" class="chart sm"></div></div>
+  <div class="card"><h3>Local explanations — individual orders</h3><div id="ex-local" class="grid3"></div></div>
+</section>
+
+<!-- ============================== ANOMALY -->
+<section id="anomaly" class="page">
+  <header><h1>Anomaly Detection</h1><p>Layer 1: Isolation Forest on orders · Layer 2: robust KPI monitoring per day and warehouse</p></header>
+  <div class="kpis" id="an-kpis"></div>
+  <div class="card"><h3>Daily monitor: <select id="an-metric"></select></h3><div id="an-daily" class="chart"></div></div>
+  <div class="grid2">
+    <div class="card"><h3>Orders: processing time vs expense ratio</h3><div id="an-scatter" class="chart sm"></div></div>
+    <div class="card"><h3>Check a completed order</h3>
+      <form id="an-form" class="form mini"></form>
+      <button class="btn" id="an-btn">Check for anomaly</button>
+      <div id="an-result"></div>
+    </div>
+  </div>
+  <div class="card"><h3>Detected operational events</h3><div id="an-events" class="scroll"></div></div>
+  <div class="card"><h3>Top anomalous orders</h3><div id="an-top" class="scroll"></div></div>
+</section>
+
+<!-- ============================== FORECAST -->
+<section id="forecast" class="page">
+  <header><h1>Time-series Forecasting</h1><p>30-day outlook with 80% / 95% prediction intervals · model chosen on a 28-day hold-out</p></header>
+  <div class="kpis" id="fc-kpis"></div>
+  <div class="card"><h3>Daily order volume</h3><div id="fc-orders" class="chart"></div><div id="fc-orders-t"></div></div>
+  <div class="card"><h3>SLA breach rate (14-day average)</h3><div id="fc-delay" class="chart"></div><div id="fc-delay-t"></div></div>
+</section>
+
+<!-- ============================== ROOT CAUSE -->
+<section id="rca" class="page">
+  <header><h1>Advanced Challenge: Why did delays jump while utilization looked normal?</h1>
+    <p>Detect → describe what changed → separate correlation from causation → act on evidence</p></header>
+  <div class="step"><span>1</span>Detect the problem</div>
+  <div class="kpis" id="rca-kpis"></div>
+  <div class="card"><h3>The paradox</h3><div id="rca-paradox" class="chart"></div></div>
+  <div class="step"><span>2</span>What changed? (candidate factors)</div>
+  <div class="grid2">
+    <div class="card"><h3>Feature drift: before vs after (standardised difference)</h3><div id="rca-drift" class="chart"></div></div>
+    <div class="card"><h3>Naive decomposition: who carries the extra delays?</h3><div id="rca-decomp" class="chart"></div>
+      <p class="note warn">The promotion looks like the biggest contributor — only because most orders were on promotion during the incident. Correlation ≠ causation: tested below.</p></div>
+  </div>
+  <div class="step"><span>3</span>Correlation vs causation</div>
+  <div class="grid2">
+    <div class="card"><h3>A · Stratification: promotion effect within the same supplier</h3><div id="rca-strat" class="chart sm"></div><p class="note" id="rca-strat-n"></p></div>
+    <div class="card"><h3>B · Difference-in-differences: SUP-3 vs other suppliers (weekly)</h3><div id="rca-did" class="chart sm"></div><p class="note" id="rca-did-n"></p></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>C · Adjusted odds ratios (logistic regression with controls)</h3><div id="rca-or" class="chart sm"></div><p class="note" id="rca-or-n"></p></div>
+    <div class="card"><h3>D/E · Mechanism &amp; timing: SUP-3 lead time vs SUP-3 delays</h3><div id="rca-prec" class="chart sm"></div><p class="note" id="rca-prec-n"></p></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>F · Dose-response (back-ordered orders)</h3><div id="rca-dose" class="chart sm"></div></div>
+    <div class="card"><h3>G · Counterfactuals with the trained model</h3><div id="rca-cf" class="chart sm"></div></div>
+  </div>
+  <div class="step"><span>4</span>Verdicts</div>
+  <div class="card"><div id="rca-verdicts"></div></div>
+  <div class="step"><span>5</span>Recommended actions with evidence</div>
+  <div class="card"><div id="rca-recs"></div><p class="note" id="rca-caveat"></p></div>
+</section>
+
+<!-- ============================== PREDICT -->
+<section id="predict" class="page">
+  <header><h1>Predict &amp; Recommend</h1><p>Score a new order, see why, and get corrective actions ranked by simulated risk reduction</p></header>
+  <div class="scen">Try a scenario:
+    <button class="chip" data-s="sup3">SUP-3 back-order</button>
+    <button class="chip" data-s="overload">Overloaded warehouse</button>
+    <button class="chip" data-s="healthy">Healthy order</button>
+  </div>
+  <div class="grid-pred">
+    <div class="card"><h3>Order details</h3><form id="pf" class="form"></form>
+      <button class="btn big" id="pbtn">Predict risk &amp; recommend</button></div>
+    <div>
+      <div class="card" id="pres"><div class="empty">Fill the form and click <b>Predict</b>.</div></div>
+    </div>
+  </div>
+  <div class="card"><h3>At-risk queue — highest-risk orders of the latest week (<span id="q-period"></span>)</h3><div id="q-table" class="scroll"></div></div>
+</section>
+
+<!-- ============================== API -->
+<section id="api" class="page">
+  <header><h1>Prediction API</h1><p>REST API built with FastAPI · interactive documentation included</p></header>
+  <div class="card"><a class="btn big" href="/docs" target="_blank">Open interactive API docs (Swagger) →</a></div>
+  <div class="card"><h3>Endpoints</h3>
+    <table class="t"><tr><th>Method</th><th>Path</th><th>Purpose</th></tr>
+      <tr><td>GET</td><td>/api/health</td><td>Service status, active model, threshold</td></tr>
+      <tr><td>POST</td><td>/api/predict</td><td>Risk + SHAP drivers + ranked recommendations for one order</td></tr>
+      <tr><td>POST</td><td>/api/predict/batch</td><td>Risk scores for a list of orders</td></tr>
+      <tr><td>POST</td><td>/api/anomaly/check</td><td>Anomaly score and reason for a completed order</td></tr>
+      <tr><td>GET</td><td>/api/analytics/{section}</td><td>Dashboard data (eda, models, explainability, anomalies, forecast, root-cause, recommendations)</td></tr>
+    </table></div>
+  <div class="card"><h3>Example request</h3><pre id="api-ex"></pre><h3>Live response</h3><pre id="api-res">Click "Run example".</pre>
+    <button class="btn" id="api-run">Run example</button></div>
+</section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
